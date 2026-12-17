@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Erinnerungen – Editorial Fotobuch</title>
+  <style>
+    :root {
+      --bg-canvas: #121316;
+      --bg-canvas-glow: #1d1f24;
+      --cover-bg: #1c1d21;
+      --cover-edge: #111215;
+      --gold: #cbb082;
+      --gold-dim: rgba(203, 176, 130, 0.32);
+      --paper: #faf9f6;
+      --paper-muted: #f2f0eb;
+      --ink: #1b1b1d;
+      --ink-secondary: #5c5a56;
+      --ink-muted: #8c8881;
+      --hairline: rgba(27, 27, 29, 0.1);
+      --accent: #9c7a4c;
+      --accent-hover: #86663b;
+      --danger: #a83838;
+      --success: #3e6b54;
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 22%, var(--bg-canvas-glow) 0%, var(--bg-canvas) 75%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 36px;
+      overflow-x: hidden;
+    }
+
+    /* ---------- Minimalist Glass Toolbar ---------- */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: rgba(16, 17, 20, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #eceae4;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      letter-spacing: 0.02em;
+      color: #f4f1ea;
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      margin-right: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .brand:hover {
+      color: var(--gold);
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e6e3dc;
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #161513;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #d8bf94;
+      border-color: #d8bf94;
+      color: #111;
+    }
+
+    .btn-save {
+      background: rgba(62, 107, 84, 0.22);
+      border-color: rgba(114, 178, 144, 0.42);
+      color: #dcefe4;
+    }
+
+    .btn-save:hover:not(:disabled) {
+      background: rgba(62, 107, 84, 0.36);
+      border-color: rgba(132, 201, 164, 0.65);
+    }
+
+    .btn-save .dirty-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e9b949;
+      box-shadow: 0 0 8px rgba(233, 185, 73, 0.8);
+    }
+
+    .btn-save.is-dirty .dirty-dot {
+      display: inline-block;
+    }
+
+    .btn-light {
+      background: transparent;
+      border: 1px solid rgba(27, 27, 29, 0.18);
+      color: var(--ink);
+    }
+
+    .btn-light:hover:not(:disabled) {
+      background: rgba(27, 27, 29, 0.05);
+      border-color: rgba(27, 27, 29, 0.35);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      background: rgba(168, 56, 56, 0.1);
+      border-color: rgba(168, 56, 56, 0.3);
+      color: #9e2b2b;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #a83838;
+      border-color: #a83838;
+      color: #fff;
+    }
+
+    .meta-pill {
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      color: #9e9b93;
+      padding: 4px 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ---------- Draft Banner ---------- */
+    .draft-banner {
+      display: none;
+      width: min(1060px, calc(100% - 28px));
+      margin-top: 14px;
+      padding: 10px 16px;
+      background: #232018;
+      border: 1px solid rgba(203, 176, 130, 0.4);
+      border-radius: 8px;
+      color: #efe4cf;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .draft-banner.visible {
+      display: flex;
+    }
+
+    /* ---------- Book Stage ---------- */
+    .stage-wrapper {
+      width: 100%;
+      max-width: 1280px;
+      padding: 28px 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .book-area {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      perspective: 2400px;
+    }
+
+    .nav-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #dcd8cf;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .nav-arrow svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+    }
+
+    .nav-arrow:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--gold-dim);
+      color: #fff;
+      transform: scale(1.04);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.2;
+      cursor: default;
+    }
+
+    .book-stage {
+      width: 100%;
+      max-width: 1080px;
+      min-height: 640px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    /* ---------- Hardcover Monograph Cover ---------- */
+    .book-cover {
+      width: min(500px, 100%);
+      min-height: 640px;
+      border-radius: 4px 12px 12px 4px;
+      position: relative;
+      padding: 52px 44px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      color: #f3f0e8;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(150deg, #24262b 0%, var(--cover-bg) 55%, #151619 100%);
+      box-shadow:
+        -8px 0 0 #0e0f12,
+        -12px 8px 24px rgba(0, 0, 0, 0.5),
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset 16px 0 28px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      animation: coverEnter 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .book-cover.back-cover {
+      border-radius: 12px 4px 4px 12px;
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 28px;
+      box-shadow:
+        8px 0 0 #0e0f12,
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset -16px 0 28px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .cover-spine-groove {
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(0, 0, 0, 0.55);
+      box-shadow: 1px 0 0 rgba(255, 255, 255, 0.05);
+      pointer-events: none;
+    }
+
+    .cover-frame {
+      position: absolute;
+      inset: 22px 22px 22px 38px;
+      border: 1px solid rgba(203, 176, 130, 0.22);
+      pointer-events: none;
+    }
+
+    .cover-top {
+      width: 100%;
+      padding-left: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .cover-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.3vw, 2.65rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+      color: #f7f4ec;
+    }
+
+    .cover-subtitle {
+      font-size: 0.96rem;
+      font-weight: 400;
+      color: #a9a59c;
+      margin: 0;
+      line-height: 1.55;
+      max-width: 34ch;
+    }
+
+    .cover-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin: 26px 0 18px;
+    }
+
+    .cover-stats {
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8b877f;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cover-actions {
+      padding-left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ---------- Open 2-Page Editorial Spread ---------- */
+    .book-spread {
+      width: 100%;
+      min-height: 640px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #1a1b1f;
+      padding: 8px;
+      border-radius: 8px;
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+      position: relative;
+      transform-style: preserve-3d;
+    }
+
+    .book-spread.flip-forward {
+      animation: spreadTurnNext 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .book-spread.flip-backward {
+      animation: spreadTurnPrev 0.38s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .book-page {
+      position: relative;
+      min-height: 624px;
+      padding: 36px 38px 44px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      overflow: hidden;
+    }
+
+    .book-page.left-page {
+      border-radius: 3px 0 0 3px;
+      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: inset -28px 0 36px -24px rgba(0, 0, 0, 0.16);
+    }
+
+    .book-page.right-page {
+      border-radius: 0 3px 3px 0;
+      box-shadow: inset 28px 0 36px -24px rgba(0, 0, 0, 0.16);
+    }
+
+    .book-page.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -12px;
+      background: #f5f1e8;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 16px;
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .left-page .page-number { left: 38px; }
+    .right-page .page-number { right: 38px; }
+
+    /* ---------- Editorial Table of Contents ---------- */
+    .toc-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .toc-header h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.55rem;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .toc-count {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: 430px;
+    }
+
+    .toc-item {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: baseline;
+      gap: 12px;
+      padding: 13px 6px;
+      border-bottom: 1px solid var(--hairline);
+      cursor: pointer;
+      transition: background 0.15s ease, padding-left 0.15s ease;
+    }
+
+    .toc-item:hover {
+      background: rgba(27, 27, 29, 0.03);
+      padding-left: 10px;
+    }
+
+    .toc-num {
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .toc-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .toc-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .toc-page-ref {
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .toc-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ---------- Occasion Chapter Header ---------- */
+    .occasion-header {
+      position: relative;
+      z-index: 4;
+      margin-bottom: 18px;
+      padding-right: 90px;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 14px;
+    }
+
+    .occasion-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .occasion-eyebrow .sep {
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .occasion-eyebrow .theme-label {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .occasion-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.62rem;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .occasion-story {
+      font-size: 0.89rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .occasion-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .text-action {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .text-action:hover {
+      color: var(--ink);
+    }
+
+    .text-action.danger:hover {
+      color: var(--danger);
+    }
+
+    .cont-header {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      padding-right: 68px;
+    }
+
+    .cont-title {
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* ---------- Gallery Photo Grid (Clean Editorial Frames) ---------- */
+    .photo-grid {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 18px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .photo-grid.single-photo {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+    }
+
+    .photo-grid.single-photo .photo-img-wrap {
+      aspect-ratio: 16 / 10;
+    }
+
+    .photo-card {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .photo-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #eae7e0;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      cursor: zoom-in;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(27, 27, 29, 0.08);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .photo-card:hover .photo-img-wrap {
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .photo-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .photo-card:hover .photo-img-wrap img {
+      transform: scale(1.018);
+    }
+
+    .photo-tools {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      background: rgba(16, 17, 20, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .photo-card:hover .photo-tools,
+    .photo-card:focus-within .photo-tools {
+      opacity: 1;
+    }
+
+    .photo-tool-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #f3f1ec;
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
+    }
+
+    .photo-tool-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .photo-tool-btn.delete:hover {
+      background: var(--danger);
+    }
+
+    .photo-caption {
+      font-size: 0.8rem;
+      line-height: 1.38;
+      color: var(--ink-secondary);
+      padding: 2px 4px;
+      border-radius: 3px;
+      cursor: text;
+      min-height: 22px;
+      transition: background 0.14s ease;
+      word-break: break-word;
+    }
+
+    .photo-caption:hover {
+      background: rgba(27, 27, 29, 0.045);
+    }
+
+    .photo-caption.is-empty {
+      color: #aba69e;
+      font-style: italic;
+    }
+
+    .photo-caption-input {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      padding: 3px 6px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    /* ---------- Empty Dropzone & Closing Page ---------- */
+    .dropzone-card {
+      border: 1px dashed rgba(27, 27, 29, 0.22);
+      border-radius: 6px;
+      background: var(--paper-muted);
+      padding: 38px 24px;
+      text-align: center;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: auto 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .dropzone-card:hover {
+      background: #ece9e1;
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .end-page-box {
+      margin: auto;
+      text-align: center;
+      max-width: 280px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .end-page-box h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.35rem;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* ---------- Refined Adult Architectural / Botanical Accent Animations ---------- */
+    .accent-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .motif {
+      position: absolute;
+      user-select: none;
+    }
+
+    .motif-tr {
+      top: 22px;
+      right: 26px;
+      width: 82px;
+      height: 82px;
+      opacity: 0.72;
+    }
+
+    .motif-bl {
+      bottom: 28px;
+      left: 28px;
+      width: 64px;
+      height: 64px;
+      opacity: 0.45;
+    }
+
+    .motif-mini {
+      top: 20px;
+      right: 28px;
+      width: 46px;
+      height: 46px;
+      opacity: 0.62;
+    }
+
+    @keyframes floatCalm {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes swayCalm {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    @keyframes rotateCalm {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes shimmerCalm {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50% { opacity: 0.9; transform: scale(1.06); }
+    }
+
+    @keyframes riseBubble {
+      0% { transform: translateY(6px); opacity: 0.25; }
+      50% { opacity: 0.85; }
+      100% { transform: translateY(-8px); opacity: 0.25; }
+    }
+
+    @keyframes breatheGlow {
+      0%, 100% { transform: scale(0.98); opacity: 0.55; }
+      50% { transform: scale(1.04); opacity: 0.85; }
+    }
+
+    .anim-float-calm { animation: floatCalm 5.5s ease-in-out infinite; }
+    .anim-sway-calm { animation: swayCalm 6.5s ease-in-out infinite; transform-origin: 50% 90%; }
+    .anim-rotate-calm { animation: rotateCalm 36s linear infinite; }
+    .anim-shimmer-calm { animation: shimmerCalm 3.8s ease-in-out infinite; transform-origin: center; }
+    .anim-rise-a { animation: riseBubble 4.2s ease-in-out infinite; }
+    .anim-rise-b { animation: riseBubble 5.1s ease-in-out 1.1s infinite; }
+    .anim-breathe { animation: breatheGlow 4.8s ease-in-out infinite; transform-origin: center; }
+
+    body.animations-paused .motif,
+    body.animations-paused .motif * {
+      animation-play-state: paused !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .motif, .motif * {
+        animation: none !important;
+      }
+      .book-spread {
+        animation: none !important;
+      }
+    }
+
+    /* ---------- Bottom Pager ---------- */
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #a4a097;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Modals & Lightbox ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(10, 11, 13, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(500px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      padding: 26px 28px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 1.32rem;
+    }
+
+    .close-x {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--ink-muted);
+      line-height: 1;
+      padding: 4px 8px;
+    }
+
+    .close-x:hover {
+      color: var(--ink);
+    }
+
+    .form-field {
+      margin-bottom: 15px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--ink-secondary);
+    }
+
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid rgba(27, 27, 29, 0.2);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 86px;
+      line-height: 1.5;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+      outline: 2px solid rgba(156, 122, 76, 0.3);
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Lightbox (Dark Gallery View) */
+    .lightbox-card {
+      width: min(880px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #17181c;
+      color: #f2efe8;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .lightbox-img-box {
+      background: #0d0e10;
+      border-radius: 4px;
+      max-height: 64vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-img-box img {
+      max-width: 100%;
+      max-height: 64vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .lightbox-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lightbox-caption-wrap {
+      flex: 1 1 280px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .lightbox-caption-wrap input {
+      flex: 1;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f2efe8;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .lightbox-caption-wrap input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    /* ---------- Toasts ---------- */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1c1d22;
+      color: #f2efe8;
+      border: 1px solid rgba(203, 176, 130, 0.35);
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      animation: toastIn 0.2s ease;
+    }
+
+    @keyframes coverEnter {
+      from { opacity: 0; transform: translateY(6px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes spreadTurnNext {
+      0% { opacity: 0.65; transform: rotateY(7deg) scale(0.99); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes spreadTurnPrev {
+      0% { opacity: 0.65; transform: rotateY(-7deg) scale(0.99); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 860px) {
+      .book-spread {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+      }
+      .book-page.left-page,
+      .book-page.right-page {
+        border-radius: 4px;
+        border: none;
+        box-shadow: none;
+        min-height: 540px;
+        padding: 28px 24px 40px;
+      }
+      .nav-arrow {
+        width: 36px;
+        height: 36px;
+      }
+      .book-area {
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar {
+        padding: 8px 12px;
+      }
+      .brand-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Clean Editorial Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <div class="brand" id="brand-home" title="Zum Buchdeckel">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-label" id="toolbar-title">Erinnerungen</span>
+      </div>
+      <button class="btn" id="btn-toc" title="Inhaltsverzeichnis">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Übersicht
+      </button>
+      <button class="btn btn-primary" id="btn-new-occasion">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Neuer Anlass
+      </button>
+      <button class="btn" id="btn-add-photos">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Fotos +
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="btn" id="btn-edit-cover" title="Buchtitel & Untertitel ändern">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        Titel
+      </button>
+      <button class="btn" id="btn-toggle-anim" title="Dezente Seiten-Animationen ein-/ausschalten">
+        Bewegung: Ein
+      </button>
+      <span class="meta-pill" id="size-pill" title="Geschätzte Dateigröße beim Export">~0 KB</span>
+      <button class="btn btn-save" id="save-btn" title="Alle Fotos & Texte direkt in eine neue index.html speichern">
+        <span class="dirty-dot" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Als index.html speichern
+      </button>
+    </div>
+  </header>
+
+  <!-- Draft Recovery Banner -->
+  <div class="draft-banner" id="draft-banner" role="alert">
+    <span>Es liegt ein neuerer, noch nicht exportierter Zwischenstand in diesem Browser vor.</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" id="btn-restore-draft">Wiederherstellen</button>
+      <button class="btn" id="btn-discard-draft">Verwerfen</button>
+    </div>
+  </div>
+
+  <!-- Main Book Workspace -->
+  <main class="stage-wrapper">
+    <div class="book-area">
+      <button class="nav-arrow" id="btn-prev" title="Vorherige Seite (Pfeil links)" aria-label="Vorherige Seite">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="book-stage" id="book-stage"></div>
+      <button class="nav-arrow" id="btn-next" title="Nächste Seite (Pfeil rechts)" aria-label="Nächste Seite">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="pager-bar">
+      <span id="pager-label">Einband</span>
+    </div>
+  </main>
+
+  <input type="file" id="file-input" accept="image/*" multiple hidden>
+
+  <!-- Modal: Create / Edit Occasion -->
+  <div class="modal-backdrop" id="occasion-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="occasion-modal-title">
+      <div class="modal-header">
+        <h3 id="occasion-modal-title">Neuer Anlass</h3>
+        <button class="close-x" data-close-modal="occasion-modal" aria-label="Schließen">&times;</button>
+      </div>
+      <form id="occasion-form">
+        <input type="hidden" id="occ-id">
+        <div class="form-field">
+          <label for="occ-title">Titel des Anlasses *</label>
+          <input type="text" id="occ-title" required maxlength="80" placeholder="z. B. Herbsttage im Piemont, 40. Geburtstag …">
+        </div>
+        <div class="form-field">
+          <label for="occ-date">Datum oder Zeitraum</label>
+          <input type="text" id="occ-date" maxlength="40" placeholder="z. B. Oktober 2026">
+        </div>
+        <div class="form-field">
+          <label for="occ-theme">Stil &amp; dezente Seiten-Animation</label>
+          <select id="occ-theme">
+            <option value="celebration">Feier &amp; Silvester (feine Lichtpunkte &amp; Perlen)</option>
+            <option value="birthday">Geburtstag &amp; Jubiläum (schwebende Gold-Akzente)</option>
+            <option value="summer">Reise &amp; Küste (Sonnenbogen &amp; Horizont)</option>
+            <option value="autumn">Herbst &amp; Weinlese (botanische Linie im Wind)</option>
+            <option value="winter">Winter &amp; Festtage (geometrischer Kristall)</option>
+            <option value="love">Hochzeit &amp; Jahrestag (goldene Ringe &amp; Schimmer)</option>
+            <option value="spring">Frühling &amp; Garten (feine botanische Linie)</option>
+            <option value="classic">Minimal &amp; Pur (statische Ecklinie)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="occ-story">Kurzer Begleittext</label>
+          <textarea id="occ-story" maxlength="450" placeholder="Ein paar Zeilen zu diesem Anlass …"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" data-close-modal="occasion-modal">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Photos -->
+  <div class="modal-backdrop" id="add-photo-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-photo-modal-title">
+      <div class="modal-header">
+        <h3 id="add-photo-modal-title">Fotos hinzufügen</h3>
+        <button class="close-x" data-close-modal="add-photo-modal" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="form-field">
+        <label for="target-occ-select">Kapitel auswählen</label>
+        <select id="target-occ-select"></select>
+      </div>
+      <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0; line-height:1.5;">
+        Bilder werden automatisch für den Single-File-Export optimiert. Du kannst mehrere Fotos gleichzeitig auswählen oder direkt auf eine offene Seite ziehen.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-light" data-close-modal="add-photo-modal">Abbrechen</button>
+        <button type="button" class="btn btn-primary" id="btn-choose-files">Dateien auswählen …</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Book Cover -->
+  <div class="modal-backdrop" id="cover-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cover-modal-title">
+      <div class="modal-header">
+        <h3 id="cover-modal-title">Einband bearbeiten</h3>
+        <button class="close-x" data-close-modal="cover-modal" aria-label="Schließen">&times;</button>
+      </div>
+      <form id="cover-form">
+        <div class="form-field">
+          <label for="book-title-input">Albumtitel *</label>
+          <input type="text" id="book-title-input" required maxlength="60">
+        </div>
+        <div class="form-field">
+          <label for="book-subtitle-input">Untertitel</label>
+          <input type="text" id="book-subtitle-input" maxlength="90">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" data-close-modal="cover-modal">Abbrechen</button>
+          <button type="submit" class="btn btn-primary">Übernehmen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Dark Gallery Lightbox -->
+  <div class="modal-backdrop" id="lightbox-modal" aria-hidden="true">
+    <div class="lightbox-card" role="dialog" aria-modal="true" aria-label="Foto-Großansicht">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="lightbox-occ-label" style="font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold);"></span>
+        <button class="close-x" style="color:#a4a097;" data-close-modal="lightbox-modal" aria-label="Schließen">&times;</button>
+      </div>
+      <div class="lightbox-img-box">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+      <div class="lightbox-footer">
+        <div class="lightbox-caption-wrap">
+          <input type="text" id="lightbox-caption" maxlength="120" placeholder="Bildunterschrift hinzufügen …">
+          <button type="button" class="btn" id="lightbox-save-caption">Text sichern</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" id="lightbox-rotate" title="Um 90° drehen">90° drehen</button>
+          <button type="button" class="btn" style="border-color:rgba(214,88,88,0.4); color:#f2a6a6;" id="lightbox-delete">Entfernen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Embedded Album Data -->
+  <script id="album-data" type="application/json">
+{
+  "albumId": "album-editorial-01",
+  "title": "Gesammelte Jahre",
+  "subtitle": "Ausgewählte Momente, Reisen und besondere Abende.",
+  "updatedAt": 1765980000000,
+  "settings": {
+    "animationsEnabled": true
+  },
+  "occasions": [
+    {
+      "id": "occ-sample-lake",
+      "isSample": true,
+      "title": "Spätsommer am See",
+      "date": "September 2026",
+      "theme": "summer",
+      "story": "Ruhige Tage zwischen Architektur, spätem Licht auf dem Wasser und langen Abenden auf der Terrasse. Dieses Beispiel-Kapitel zeigt den Aufbau – du kannst es jederzeit anpassen oder entfernen.",
+      "photos": [
+        {
+          "id": "ph-ed-1",
+          "caption": "Abendlicht über dem Wasser",
+          "dataUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23232933'/%3E%3Cstop offset='52%25' stop-color='%238c6753'/%3E%3Cstop offset='72%25' stop-color='%23d4a878'/%3E%3Cstop offset='100%25' stop-color='%231d242c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23sky)'/%3E%3Ccircle cx='400' cy='325' r='44' fill='%23f5dfba' opacity='0.88'/%3E%3Cpath d='M0 370 L180 340 L340 365 L560 332 L800 365 L800 400 L0 400 Z' fill='%231f242b'/%3E%3Crect x='0' y='400' width='800' height='200' fill='%23181e24' opacity='0.92'/%3E%3Cg stroke='%23d9b484' stroke-width='2' opacity='0.45'%3E%3Cline x1='355' y1='425' x2='445' y2='425'/%3E%3Cline x1='370' y1='445' x2='430' y2='445'/%3E%3Cline x1='382' y1='465' x2='418' y2='465'/%3E%3C/g%3E%3C/svg%3E"
+        },
+        {
+          "id": "ph-ed-2",
+          "caption": "Schattenwurf in der Loggia",
+          "dataUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='wall' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23dfd7ca'/%3E%3Cstop offset='100%25' stop-color='%23b5aa99'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23wall)'/%3E%3Cpolygon points='0,0 320,0 140,600 0,600' fill='%23292724' opacity='0.82'/%3E%3Cpath d='M360 600 L360 220 A140 140 0 0 1 640 220 L640 600 Z' fill='%233d434a'/%3E%3Cpath d='M390 600 L390 235 A110 110 0 0 1 610 235 L610 600 Z' fill='%239ab0be' opacity='0.55'/%3E%3Crect x='0' y='520' width='800' height='80' fill='%2323211e' opacity='0.35'/%3E%3C/svg%3E"
+        },
+        {
+          "id": "ph-ed-3",
+          "caption": "Dämmerung hinter den Bergen",
+          "dataUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Cdefs%3E%3ClinearGradient id='dusk' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232c3540'/%3E%3Cstop offset='60%25' stop-color='%2373808c'/%3E%3Cstop offset='100%25' stop-color='%23cbbba8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='600' fill='url(%23dusk)'/%3E%3Cpath d='M0 430 L210 310 L420 390 L630 270 L800 360 L800 600 L0 600 Z' fill='%233d4652' opacity='0.78'/%3E%3Cpath d='M0 490 L260 395 L510 460 L800 385 L800 600 L0 600 Z' fill='%2322272e'/%3E%3C/svg%3E"
+        },
+        {
+          "id": "ph-ed-4",
+          "caption": "Spätes Dinner bei Kerzenlicht",
+          "dataUrl": "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23161514'/%3E%3CradialGradient id='glow1' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23f6d38b' stop-opacity='0.9'/%3E%3Cstop offset='40%25' stop-color='%23c48945' stop-opacity='0.35'/%3E%3Cstop offset='100%25' stop-color='%23161514' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle cx='280' cy='270' r='170' fill='url(%23glow1)'/%3E%3Ccircle cx='520' cy='240' r='140' fill='url(%23glow1)'/%3E%3Ccircle cx='420' cy='350' r='120' fill='url(%23glow1)'/%3E%3Ccircle cx='180' cy='180' r='26' fill='%23e5be78' opacity='0.14'/%3E%3Ccircle cx='630' cy='320' r='34' fill='%23e5be78' opacity='0.12'/%3E%3C/svg%3E"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------- Refined Editorial Themes (Minimalist Line-Art & Ambient Motion) ---------------- */
+      const THEMES = {
+        celebration: {
+          label: 'Feier & Silvester',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr" viewBox="0 0 100 100" aria-hidden="true">
+                <g stroke="#9c7a4c" stroke-width="1" fill="none">
+                  <path class="anim-shimmer-calm" d="M68 12 L68 38 M55 25 L81 25 M59 16 L77 34 M77 16 L59 34" opacity="0.65"/>
+                  <circle class="anim-rise-a" cx="34" cy="48" r="2.2" fill="#9c7a4c" stroke="none"/>
+                  <circle class="anim-rise-b" cx="46" cy="64" r="1.6" fill="#9c7a4c" stroke="none"/>
+                  <circle class="anim-rise-a" cx="84" cy="54" r="1.8" fill="#9c7a4c" stroke="none"/>
+                </g>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="anim-shimmer-calm" cx="22" cy="54" r="1.8" fill="#9c7a4c"/>
+                <circle class="anim-rise-b" cx="38" cy="42" r="1.4" fill="#9c7a4c"/>
+                <path d="M12 68 L48 68" stroke="#9c7a4c" stroke-width="0.9" opacity="0.5"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini" viewBox="0 0 60 60" aria-hidden="true">
+                <path class="anim-shimmer-calm" d="M36 12 L36 28 M28 20 L44 20" stroke="#9c7a4c" stroke-width="1"/>
+                <circle class="anim-rise-a" cx="20" cy="34" r="1.5" fill="#9c7a4c"/>
+              </svg>`
+          }
+        },
+        birthday: {
+          label: 'Geburtstag & Jubiläum',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="anim-breathe" cx="68" cy="28" r="18" fill="none" stroke="#9c7a4c" stroke-width="0.9"/>
+                <circle class="anim-float-calm" cx="68" cy="28" r="4" fill="#9c7a4c" opacity="0.55"/>
+                <rect class="anim-rise-a" x="34" y="24" width="4" height="4" transform="rotate(45 36 26)" fill="#a45d3b" opacity="0.6"/>
+                <circle class="anim-rise-b" cx="48" cy="48" r="2" fill="#9c7a4c" opacity="0.65"/>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <path d="M10 66 L52 66" stroke="#9c7a4c" stroke-width="0.9" opacity="0.5"/>
+                <circle class="anim-shimmer-calm" cx="26" cy="52" r="2.2" fill="#a45d3b" opacity="0.55"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="anim-breathe" cx="38" cy="20" r="10" fill="none" stroke="#9c7a4c" stroke-width="0.9"/>
+                <circle cx="38" cy="20" r="2.5" fill="#9c7a4c" opacity="0.6"/>
+              </svg>`
+          }
+        },
+        summer: {
+          label: 'Reise & Küste',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="anim-breathe" cx="66" cy="30" r="15" fill="none" stroke="#a67c46" stroke-width="1.1"/>
+                <line x1="34" y1="45" x2="90" y2="45" stroke="#a67c46" stroke-width="0.9" opacity="0.65"/>
+                <path class="anim-float-calm" d="M40 53 Q54 49 66 53 T90 53" fill="none" stroke="#5b7382" stroke-width="1" opacity="0.7"/>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <path class="anim-float-calm" d="M8 54 Q24 50 38 54 T68 54" fill="none" stroke="#5b7382" stroke-width="1"/>
+                <path d="M8 62 Q24 58 38 62 T68 62" fill="none" stroke="#a67c46" stroke-width="0.8" opacity="0.6"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="anim-breathe" cx="38" cy="20" r="9" fill="none" stroke="#a67c46" stroke-width="1"/>
+                <line x1="20" y1="29" x2="52" y2="29" stroke="#a67c46" stroke-width="0.8" opacity="0.6"/>
+              </svg>`
+          }
+        },
+        autumn: {
+          label: 'Herbst & Weinlese',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr anim-sway-calm" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M56 58 C42 48 38 30 56 16 C74 30 70 48 56 58 Z" fill="none" stroke="#995435" stroke-width="1.15"/>
+                <path d="M56 22 L56 76 M56 38 L64 31 M56 46 L48 39" stroke="#995435" stroke-width="0.95"/>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl anim-sway-calm" viewBox="0 0 80 80" aria-hidden="true">
+                <path d="M30 56 C20 46 22 32 36 24 C46 34 44 48 30 56 Z" fill="none" stroke="#995435" stroke-width="1"/>
+                <path d="M35 28 L24 64" stroke="#995435" stroke-width="0.9"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini anim-sway-calm" viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M34 40 C24 33 22 21 34 12 C46 21 44 33 34 40 Z" fill="none" stroke="#995435" stroke-width="1"/>
+              </svg>`
+          }
+        },
+        winter: {
+          label: 'Winter & Festtage',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr anim-rotate-calm" viewBox="0 0 100 100" aria-hidden="true">
+                <g stroke="#5d7285" stroke-width="1" stroke-linecap="round">
+                  <line x1="50" y1="18" x2="50" y2="82"/>
+                  <line x1="22" y1="34" x2="78" y2="66"/>
+                  <line x1="78" y1="34" x2="22" y2="66"/>
+                  <circle cx="50" cy="50" r="10" fill="none"/>
+                </g>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="anim-shimmer-calm" cx="24" cy="52" r="1.5" fill="#5d7285"/>
+                <circle class="anim-shimmer-calm" cx="42" cy="60" r="1.2" fill="#5d7285"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini anim-rotate-calm" viewBox="0 0 60 60" aria-hidden="true">
+                <g stroke="#5d7285" stroke-width="0.95">
+                  <line x1="30" y1="12" x2="30" y2="48"/>
+                  <line x1="14" y1="21" x2="46" y2="39"/>
+                  <line x1="46" y1="21" x2="14" y2="39"/>
+                </g>
+              </svg>`
+          }
+        },
+        love: {
+          label: 'Hochzeit & Jahrestag',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="anim-breathe" cx="56" cy="34" r="16" fill="none" stroke="#9c7a4c" stroke-width="1.05"/>
+                <circle class="anim-breathe" cx="72" cy="34" r="16" fill="none" stroke="#a66f6f" stroke-width="1.05"/>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <path d="M12 62 L52 62" stroke="#9c7a4c" stroke-width="0.85" opacity="0.5"/>
+                <circle class="anim-shimmer-calm" cx="32" cy="62" r="2.2" fill="#a66f6f"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini" viewBox="0 0 60 60" aria-hidden="true">
+                <circle class="anim-breathe" cx="28" cy="24" r="9" fill="none" stroke="#9c7a4c" stroke-width="1"/>
+                <circle class="anim-breathe" cx="38" cy="24" r="9" fill="none" stroke="#a66f6f" stroke-width="1"/>
+              </svg>`
+          }
+        },
+        spring: {
+          label: 'Frühling & Garten',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr anim-sway-calm" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M62 78 Q58 46 72 20" fill="none" stroke="#536b58" stroke-width="1.1"/>
+                <path d="M62 52 Q46 46 44 36 Q56 38 62 52 Z" fill="none" stroke="#536b58" stroke-width="1"/>
+                <path d="M64 38 Q78 34 84 26 Q72 26 64 38 Z" fill="none" stroke="#536b58" stroke-width="1"/>
+                <circle class="anim-shimmer-calm" cx="72" cy="18" r="3" fill="#b47b84" opacity="0.7"/>
+              </svg>`,
+            bl: `
+              <svg class="motif motif-bl" viewBox="0 0 80 80" aria-hidden="true">
+                <circle class="anim-float-calm" cx="24" cy="54" r="2.2" fill="#b47b84" opacity="0.65"/>
+                <path d="M12 64 Q28 58 48 64" fill="none" stroke="#536b58" stroke-width="0.9" opacity="0.5"/>
+              </svg>`,
+            mini: `
+              <svg class="motif motif-mini anim-sway-calm" viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M36 46 Q34 28 42 14" fill="none" stroke="#536b58" stroke-width="1"/>
+                <circle cx="42" cy="14" r="2.2" fill="#b47b84" opacity="0.7"/>
+              </svg>`
+          }
+        },
+        classic: {
+          label: 'Minimal & Pur',
+          motifs: {
+            tr: `
+              <svg class="motif motif-tr" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M40 16 L84 16 L84 60" fill="none" stroke="#9c7a4c" stroke-width="0.9" opacity="0.55"/>
+              </svg>`,
+            bl: '',
+            mini: ''
+          }
+        }
+      };
+
+      /* ---------------- State & Storage ---------------- */
+      const DB_NAME = 'AntigravityPhotoAlbumDrafts';
+      const STORE_NAME = 'drafts';
+
+      const state = {
+        album: null,
+        isDirty: false,
+        spreadIndex: 0,
+        flipDir: '',
+        pages: [],
+        spreads: [],
+        occIndexMap: new Map(),
+        occPageMap: new Map(),
+        isNarrow: window.innerWidth <= 860,
+        lightboxPhotoRef: null
+      };
+
+      function loadEmbeddedAlbum() {
+        const el = document.getElementById('album-data');
+        if (!el) throw new Error('Embedded album-data missing');
+        const parsed = JSON.parse(el.textContent);
+        if (!parsed.settings) parsed.settings = { animationsEnabled: true };
+        if (!Array.isArray(parsed.occasions)) parsed.occasions = [];
+        return parsed;
+      }
+
+      function safeJsonForScript(obj) {
+        return JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+      }
+
+      /* ---------------- IndexedDB Safety Draft ---------------- */
+      function openDraftDb() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveDraftToDb(album) {
+        try {
+          const db = await openDraftDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(album, album.albumId);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      async function loadDraftFromDb(albumId) {
+        try {
+          const db = await openDraftDb();
+          return await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(albumId);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function clearDraftFromDb(albumId) {
+        try {
+          const db = await openDraftDb();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(albumId);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {}
+      }
+
+      /* ---------------- Pagination ---------------- */
+      function buildPages() {
+        const pages = [];
+        const occPageMap = new Map();
+        const occIndexMap = new Map();
+
+        pages.push({ type: 'toc', pageNum: 1 });
+
+        state.album.occasions.forEach((occ, idx) => {
+          occIndexMap.set(occ.id, idx + 1);
+          occPageMap.set(occ.id, pages.length + 1);
+
+          const photos = Array.isArray(occ.photos) ? occ.photos : [];
+          pages.push({
+            type: 'occasion-start',
+            occasion: occ,
+            chapterNum: idx + 1,
+            photos: photos.slice(0, 2),
+            pageNum: pages.length + 1
+          });
+
+          for (let i = 2; i < photos.length; i += 4) {
+            pages.push({
+              type: 'occasion-cont',
+              occasion: occ,
+              chapterNum: idx + 1,
+              photos: photos.slice(i, i + 4),
+              pageNum: pages.length + 1
+            });
+          }
+        });
+
+        if (!state.isNarrow && pages.length % 2 === 1) {
+          pages.push({ type: 'closing', pageNum: pages.length + 1 });
+        }
+
+        state.pages = pages;
+        state.occPageMap = occPageMap;
+        state.occIndexMap = occIndexMap;
+
+        if (state.isNarrow) {
+          state.spreads = pages.map((p) => [p]);
+        } else {
+          const spreads = [];
+          for (let i = 0; i < pages.length; i += 2) {
+            spreads.push([pages[i], pages[i + 1] || null]);
+          }
+          state.spreads = spreads;
+        }
+      }
+
+      function maxSpreadIndex() {
+        return state.spreads.length + 1;
+      }
+
+      function jumpToPageNumber(pageNum) {
+        if (state.isNarrow) goToSpread(pageNum);
+        else goToSpread(Math.ceil(pageNum / 2));
+      }
+
+      function goToSpread(targetIdx) {
+        const clamped = Math.max(0, Math.min(targetIdx, maxSpreadIndex()));
+        if (clamped > state.spreadIndex) state.flipDir = 'forward';
+        else if (clamped < state.spreadIndex) state.flipDir = 'backward';
+        else state.flipDir = '';
+        state.spreadIndex = clamped;
+        render();
+      }
+
+      /* ---------------- Helpers ---------------- */
+      function uid(prefix) {
+        return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2800);
+      }
+
+      function markDirty() {
+        state.isDirty = true;
+        state.album.updatedAt = Date.now();
+        saveDraftToDb(state.album);
+        updateToolbarMeta();
+      }
+
+      function updateToolbarMeta() {
+        document.getElementById('save-btn').classList.toggle('is-dirty', state.isDirty);
+        document.getElementById('toolbar-title').textContent = state.album.title || 'Erinnerungen';
+
+        const animBtn = document.getElementById('btn-toggle-anim');
+        const animOn = state.album.settings.animationsEnabled !== false;
+        document.body.classList.toggle('animations-paused', !animOn);
+        animBtn.textContent = animOn ? 'Bewegung: Ein' : 'Bewegung: Aus';
+
+        const bytes = new Blob([JSON.stringify(state.album)]).size + 36000;
+        const sizeLabel = bytes >= 1024 * 1024
+          ? (bytes / (1024 * 1024)).toFixed(1) + ' MB'
+          : Math.round(bytes / 1024) + ' KB';
+        document.getElementById('size-pill').textContent = '~' + sizeLabel;
+      }
+
+      function inferThemeFromTitle(title) {
+        const t = (title || '').toLowerCase();
+        if (/silvester|neujahr|sekt|gala|empfang/.test(t)) return 'celebration';
+        if (/geburtstag|jubil|feier|party/.test(t)) return 'birthday';
+        if (/weihnacht|winter|advent|schnee|skifahren/.test(t)) return 'winter';
+        if (/hochzeit|liebe|jahrestag|verlob|ehe/.test(t)) return 'love';
+        if (/sommer|urlaub|strand|meer|see|reise|ferien|italien|spanien|küste/.test(t)) return 'summer';
+        if (/herbst|wein|oktober|wald|wandern/.test(t)) return 'autumn';
+        if (/frühling|ostern|blüte|garten|mai/.test(t)) return 'spring';
+        return null;
+      }
+
+      /* ---------------- Image Compression & Rotation ---------------- */
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Ungültiges Bildformat'));
+            img.onload = () => {
+              const MAX_DIM = 1400;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                if (w >= h) {
+                  h = Math.round((h * MAX_DIM) / w);
+                  w = MAX_DIM;
+                } else {
+                  w = Math.round((w * MAX_DIM) / h);
+                  h = MAX_DIM;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', 0.85));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function rotateDataUrl90(dataUrl) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalHeight || img.height;
+            canvas.height = img.naturalWidth || img.width;
+            const ctx = canvas.getContext('2d');
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+            resolve(canvas.toDataURL('image/jpeg', 0.88));
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      async function addFilesToOccasion(fileList, occId) {
+        const occ = state.album.occasions.find((o) => o.id === occId);
+        if (!occ) return;
+        const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+        if (!files.length) {
+          showToast('Bitte gültige Bilddateien auswählen.');
+          return;
+        }
+        let added = 0;
+        for (const file of files) {
+          try {
+            const dataUrl = await compressImageFile(file);
+            occ.photos.push({ id: uid('ph'), caption: '', dataUrl });
+            added++;
+          } catch (_) {
+            showToast('Ein Bild konnte nicht verarbeitet werden.');
+          }
+        }
+        if (added > 0) {
+          markDirty();
+          buildPages();
+          const startPage = state.occPageMap.get(occ.id) || 1;
+          const totalOccPages = 1 + Math.max(0, Math.ceil((occ.photos.length - 2) / 4));
+          jumpToPageNumber(startPage + totalOccPages - 1);
+          showToast(added === 1 ? '1 Foto hinzugefügt.' : `${added} Fotos hinzugefügt.`);
+        }
+      }
+
+      /* ---------------- Rendering ---------------- */
+      function render() {
+        buildPages();
+        const maxIdx = maxSpreadIndex();
+        if (state.spreadIndex > maxIdx) state.spreadIndex = maxIdx;
+
+        const stage = document.getElementById('book-stage');
+        stage.innerHTML = '';
+
+        if (state.spreadIndex === 0) {
+          stage.appendChild(renderFrontCover());
+        } else if (state.spreadIndex === maxIdx) {
+          stage.appendChild(renderBackCover());
+        } else {
+          stage.appendChild(renderSpread(state.spreads[state.spreadIndex - 1]));
+        }
+
+        state.flipDir = '';
+        updateNavControls();
+        updateToolbarMeta();
+      }
+
+      function renderFrontCover() {
+        const totalPhotos = state.album.occasions.reduce((sum, o) => sum + o.photos.length, 0);
+        const occCount = state.album.occasions.length;
+
+        const cover = document.createElement('section');
+        cover.className = 'book-cover';
+        cover.innerHTML = `
+          <div class="cover-spine-groove"></div>
+          <div class="cover-frame"></div>
+          <div class="cover-top">
+            <div class="cover-kicker">Privates Fotobuch</div>
+            <h1 class="cover-title">${escapeHtml(state.album.title)}</h1>
+            <p class="cover-subtitle">${escapeHtml(state.album.subtitle || '')}</p>
+            <div class="cover-rule"></div>
+            <div class="cover-stats">
+              ${occCount} ${occCount === 1 ? 'Kapitel' : 'Kapitel'} &middot; ${totalPhotos} ${totalPhotos === 1 ? 'Aufnahme' : 'Aufnahmen'}
+            </div>
+          </div>
+          <div class="cover-actions">
+            <button class="btn btn-primary" id="cover-open-btn">Album öffnen &rarr;</button>
+            <button class="btn" id="cover-edit-btn">Titel bearbeiten</button>
+          </div>
+        `;
+        cover.querySelector('#cover-open-btn').addEventListener('click', () => goToSpread(1));
+        cover.querySelector('#cover-edit-btn').addEventListener('click', openCoverModal);
+        return cover;
+      }
+
+      function renderBackCover() {
+        const cover = document.createElement('section');
+        cover.className = 'book-cover back-cover';
+        cover.innerHTML = `
+          <div>
+            <div class="cover-kicker" style="margin-bottom:12px;">Ende der Ausgabe</div>
+            <h2 class="cover-title" style="font-size:1.7rem; margin-bottom:10px;">Raum für Neues</h2>
+            <p class="cover-subtitle" style="margin:0 auto;">Weitere Anlässe jederzeit ergänzen und als eigenständige index.html sichern.</p>
+          </div>
+          <div class="cover-actions" style="padding-left:0;">
+            <button class="btn btn-primary" id="back-new-occ">Neuen Anlass anlegen</button>
+            <button class="btn" id="back-to-start">Zum Anfang</button>
+          </div>
+        `;
+        cover.querySelector('#back-new-occ').addEventListener('click', () => openOccasionModal(null));
+        cover.querySelector('#back-to-start').addEventListener('click', () => goToSpread(0));
+        return cover;
+      }
+
+      function renderSpread(pair) {
+        const spread = document.createElement('div');
+        spread.className = 'book-spread';
+        if (state.flipDir === 'forward') spread.classList.add('flip-forward');
+        if (state.flipDir === 'backward') spread.classList.add('flip-backward');
+
+        pair.forEach((pageData, slotIdx) => {
+          if (!pageData) return;
+          const sideClass = state.isNarrow ? 'right-page' : (slotIdx === 0 ? 'left-page' : 'right-page');
+          const pageEl = document.createElement('article');
+          pageEl.className = `book-page ${sideClass}`;
+
+          if (pageData.type === 'toc') renderTocPage(pageEl);
+          else if (pageData.type === 'closing') renderClosingPage(pageEl);
+          else renderOccasionPage(pageEl, pageData);
+
+          const num = document.createElement('span');
+          num.className = 'page-number';
+          num.textContent = pad2(pageData.pageNum);
+          pageEl.appendChild(num);
+
+          spread.appendChild(pageEl);
+        });
+
+        return spread;
+      }
+
+      function renderTocPage(pageEl) {
+        const hasSample = state.album.occasions.some((o) => o.isSample);
+        pageEl.innerHTML = `
+          <div class="toc-header">
+            <h2>Inhalt</h2>
+            <span class="toc-count">${state.album.occasions.length} Kapitel</span>
+          </div>
+          <ul class="toc-list" id="toc-quick-list"></ul>
+          <div class="toc-footer">
+            <button class="text-action" id="toc-add-occ">+ Neuen Anlass anlegen</button>
+            ${hasSample ? '<button class="text-action danger" id="toc-remove-sample">Beispiel-Kapitel entfernen</button>' : ''}
+          </div>
+        `;
+
+        const list = pageEl.querySelector('#toc-quick-list');
+        if (state.album.occasions.length === 0) {
+          list.innerHTML = `
+            <li style="padding:36px 4px; color:var(--ink-muted); font-size:0.9rem;">
+              Noch keine Kapitel vorhanden. Lege deinen ersten Anlass an, um Fotos hinzuzufügen.
+            </li>
+          `;
+        } else {
+          state.album.occasions.forEach((occ, idx) => {
+            const pNum = state.occPageMap.get(occ.id) || 2;
+            const li = document.createElement('li');
+            li.className = 'toc-item';
+            li.innerHTML = `
+              <span class="toc-num">${pad2(idx + 1)}</span>
+              <div style="min-width:0;">
+                <div class="toc-title">${escapeHtml(occ.title)}</div>
+                <div class="toc-sub">${escapeHtml(occ.date || 'Ohne Datum')} &middot; ${occ.photos.length} ${occ.photos.length === 1 ? 'Foto' : 'Fotos'}</div>
+              </div>
+              <span class="toc-page-ref">S. ${pad2(pNum)}</span>
+            `;
+            li.addEventListener('click', () => jumpToPageNumber(pNum));
+            list.appendChild(li);
+          });
+        }
+
+        pageEl.querySelector('#toc-add-occ').addEventListener('click', () => openOccasionModal(null));
+        const remBtn = pageEl.querySelector('#toc-remove-sample');
+        if (remBtn) {
+          remBtn.addEventListener('click', () => {
+            state.album.occasions = state.album.occasions.filter((o) => !o.isSample);
+            markDirty();
+            render();
+            showToast('Beispiel-Kapitel entfernt.');
+          });
+        }
+      }
+
+      function renderClosingPage(pageEl) {
+        pageEl.innerHTML = `
+          <div class="end-page-box">
+            <div style="width:32px; height:1px; background:var(--accent);"></div>
+            <h3>Weitere Kapitel</h3>
+            <p style="margin:0; font-size:0.86rem; line-height:1.55;">
+              Jeder Anlass erhält ein eigenes Kapitel mit passendem, dezenten Seiten-Akzent.
+            </p>
+            <button class="btn btn-light" id="closing-add-occ">+ Neuen Anlass anlegen</button>
+          </div>
+        `;
+        pageEl.querySelector('#closing-add-occ').addEventListener('click', () => openOccasionModal(null));
+      }
+
+      function renderOccasionPage(pageEl, pageData) {
+        const occ = pageData.occasion;
+        const theme = THEMES[occ.theme] || THEMES.classic;
+
+        // Subtle atmospheric/line-art motion accent
+        const accentLayer = document.createElement('div');
+        accentLayer.className = 'accent-layer';
+        if (pageData.type === 'occasion-start') {
+          accentLayer.innerHTML = (theme.motifs.tr || '') + (theme.motifs.bl || '');
+        } else {
+          accentLayer.innerHTML = theme.motifs.mini || '';
+        }
+        pageEl.appendChild(accentLayer);
+
+        if (pageData.type === 'occasion-start') {
+          const header = document.createElement('div');
+          header.className = 'occasion-header';
+          header.innerHTML = `
+            <div class="occasion-eyebrow">
+              <span>Kapitel ${pad2(pageData.chapterNum)}</span>
+              ${occ.date ? `<span class="sep">/</span><span>${escapeHtml(occ.date)}</span>` : ''}
+              <span class="sep">/</span>
+              <span class="theme-label">${escapeHtml(theme.label)}</span>
+            </div>
+            <h2 class="occasion-title">${escapeHtml(occ.title)}</h2>
+            ${occ.story ? `<p class="occasion-story">${escapeHtml(occ.story)}</p>` : ''}
+            <div class="occasion-actions">
+              <button class="text-action" data-act="add-photo">+ Fotos hinzufügen</button>
+              <button class="text-action" data-act="edit-occ">Bearbeiten</button>
+              <button class="text-action danger" data-act="delete-occ">Löschen</button>
+            </div>
+          `;
+          header.querySelector('[data-act="add-photo"]').addEventListener('click', () => triggerDirectFileUpload(occ.id));
+          header.querySelector('[data-act="edit-occ"]').addEventListener('click', () => openOccasionModal(occ.id));
+          header.querySelector('[data-act="delete-occ"]').addEventListener('click', () => deleteOccasion(occ.id));
+          pageEl.appendChild(header);
+        } else {
+          const cont = document.createElement('div');
+          cont.className = 'cont-header';
+          cont.innerHTML = `
+            <span class="cont-title">Kapitel ${pad2(pageData.chapterNum)} &mdash; ${escapeHtml(occ.title)}</span>
+            <button class="text-action" data-act="add-photo">+ Fotos</button>
+          `;
+          cont.querySelector('[data-act="add-photo"]').addEventListener('click', () => triggerDirectFileUpload(occ.id));
+          pageEl.appendChild(cont);
+        }
+
+        if (pageData.photos.length === 0) {
+          const dz = document.createElement('div');
+          dz.className = 'dropzone-card';
+          dz.innerHTML = `
+            <span style="font-size:0.92rem; font-weight:500; color:var(--ink);">Noch keine Aufnahmen in diesem Kapitel</span>
+            <span style="font-size:0.82rem;">Klicken zum Auswählen oder Bilder direkt hierher ziehen</span>
+          `;
+          dz.addEventListener('click', () => triggerDirectFileUpload(occ.id));
+          pageEl.appendChild(dz);
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'photo-grid' + (pageData.photos.length === 1 ? ' single-photo' : '');
+
+          pageData.photos.forEach((photo) => {
+            const globalIdx = occ.photos.findIndex((p) => p.id === photo.id);
+            const card = document.createElement('figure');
+            card.className = 'photo-card';
+            card.innerHTML = `
+              <div class="photo-img-wrap">
+                <img src="${photo.dataUrl}" alt="${escapeHtml(photo.caption || occ.title)}">
+                <div class="photo-tools">
+                  ${globalIdx > 0 ? '<button class="photo-tool-btn" data-act="prev" title="Nach vorne">&larr;</button>' : ''}
+                  ${globalIdx < occ.photos.length - 1 ? '<button class="photo-tool-btn" data-act="next" title="Nach hinten">&rarr;</button>' : ''}
+                  <button class="photo-tool-btn delete" data-act="del" title="Entfernen">&times;</button>
+                </div>
+              </div>
+              <figcaption class="photo-caption ${photo.caption ? '' : 'is-empty'}" title="Klicken zum Bearbeiten">${escapeHtml(photo.caption || 'Bildunterschrift hinzufügen …')}</figcaption>
+            `;
+
+            card.querySelector('.photo-img-wrap img').addEventListener('click', () => openLightbox(occ.id, photo.id));
+
+            const prevBtn = card.querySelector('[data-act="prev"]');
+            if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); movePhoto(occ.id, photo.id, -1); });
+            const nextBtn = card.querySelector('[data-act="next"]');
+            if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); movePhoto(occ.id, photo.id, 1); });
+            card.querySelector('[data-act="del"]').addEventListener('click', (e) => { e.stopPropagation(); deletePhoto(occ.id, photo.id); });
+
+            const captionEl = card.querySelector('.photo-caption');
+            captionEl.addEventListener('click', () => startInlineCaptionEdit(captionEl, photo));
+
+            grid.appendChild(card);
+          });
+
+          pageEl.appendChild(grid);
+        }
+
+        pageEl.addEventListener('dragover', (e) => { e.preventDefault(); pageEl.classList.add('drag-over'); });
+        pageEl.addEventListener('dragleave', () => pageEl.classList.remove('drag-over'));
+        pageEl.addEventListener('drop', (e) => {
+          e.preventDefault();
+          pageEl.classList.remove('drag-over');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            addFilesToOccasion(e.dataTransfer.files, occ.id);
+          }
+        });
+      }
+
+      function startInlineCaptionEdit(captionEl, photo) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'photo-caption-input';
+        input.maxLength = 120;
+        input.value = photo.caption || '';
+        input.placeholder = 'Bildunterschrift …';
+        captionEl.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const commit = () => {
+          if (committed) return;
+          committed = true;
+          const nextVal = input.value.trim();
+          if (nextVal !== (photo.caption || '')) {
+            photo.caption = nextVal;
+            markDirty();
+          }
+          render();
+        };
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); commit(); }
+          else if (e.key === 'Escape') { committed = true; render(); }
+        });
+        input.addEventListener('blur', commit);
+      }
+
+      function updateNavControls() {
+        const maxIdx = maxSpreadIndex();
+        document.getElementById('btn-prev').disabled = state.spreadIndex <= 0;
+        document.getElementById('btn-next').disabled = state.spreadIndex >= maxIdx;
+
+        const label = document.getElementById('pager-label');
+        if (state.spreadIndex === 0) label.textContent = 'Einband Vorne';
+        else if (state.spreadIndex === maxIdx) label.textContent = 'Einband Hinten';
+        else {
+          const pair = state.spreads[state.spreadIndex - 1];
+          if (pair.length === 1 || !pair[1]) label.textContent = `Seite ${pad2(pair[0].pageNum)} / ${pad2(state.pages.length)}`;
+          else label.textContent = `Seiten ${pad2(pair[0].pageNum)}–${pad2(pair[1].pageNum)} / ${pad2(state.pages.length)}`;
+        }
+      }
+
+      /* ---------------- CRUD ---------------- */
+      function getCurrentVisibleOccasionId() {
+        if (state.spreadIndex > 0 && state.spreadIndex < maxSpreadIndex()) {
+          const pair = state.spreads[state.spreadIndex - 1];
+          for (const p of pair) {
+            if (p && p.occasion) return p.occasion.id;
+          }
+        }
+        return state.album.occasions[0] ? state.album.occasions[0].id : null;
+      }
+
+      function movePhoto(occId, photoId, delta) {
+        const occ = state.album.occasions.find((o) => o.id === occId);
+        if (!occ) return;
+        const idx = occ.photos.findIndex((p) => p.id === photoId);
+        const target = idx + delta;
+        if (idx < 0 || target < 0 || target >= occ.photos.length) return;
+        const [item] = occ.photos.splice(idx, 1);
+        occ.photos.splice(target, 0, item);
+        markDirty();
+        render();
+      }
+
+      function deletePhoto(occId, photoId) {
+        const occ = state.album.occasions.find((o) => o.id === occId);
+        if (!occ) return;
+        if (!confirm('Dieses Foto wirklich entfernen?')) return;
+        occ.photos = occ.photos.filter((p) => p.id !== photoId);
+        markDirty();
+        render();
+        showToast('Foto entfernt.');
+      }
+
+      function deleteOccasion(occId) {
+        const occ = state.album.occasions.find((o) => o.id === occId);
+        if (!occ) return;
+        if (!confirm(`Kapitel „${occ.title}“ inklusive aller ${occ.photos.length} Fotos löschen?`)) return;
+        state.album.occasions = state.album.occasions.filter((o) => o.id !== occId);
+        markDirty();
+        goToSpread(1);
+        showToast('Kapitel gelöscht.');
+      }
+
+      /* ---------------- Modals ---------------- */
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('open');
+        m.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('open');
+        m.setAttribute('aria-hidden', 'true');
+      }
+
+      function openOccasionModal(occId) {
+        const titleEl = document.getElementById('occasion-modal-title');
+        const idInput = document.getElementById('occ-id');
+        const nameInput = document.getElementById('occ-title');
+        const dateInput = document.getElementById('occ-date');
+        const themeSelect = document.getElementById('occ-theme');
+        const storyInput = document.getElementById('occ-story');
+
+        if (occId) {
+          const occ = state.album.occasions.find((o) => o.id === occId);
+          if (!occ) return;
+          titleEl.textContent = 'Anlass bearbeiten';
+          idInput.value = occ.id;
+          nameInput.value = occ.title;
+          dateInput.value = occ.date || '';
+          themeSelect.value = occ.theme || 'classic';
+          storyInput.value = occ.story || '';
+        } else {
+          titleEl.textContent = 'Neuer Anlass';
+          idInput.value = '';
+          nameInput.value = '';
+          dateInput.value = '';
+          themeSelect.value = 'celebration';
+          storyInput.value = '';
+        }
+        openModal('occasion-modal');
+        setTimeout(() => nameInput.focus(), 50);
+      }
+
+      function openCoverModal() {
+        document.getElementById('book-title-input').value = state.album.title || '';
+        document.getElementById('book-subtitle-input').value = state.album.subtitle || '';
+        openModal('cover-modal');
+        setTimeout(() => document.getElementById('book-title-input').focus(), 50);
+      }
+
+      let pendingUploadOccId = null;
+
+      function triggerDirectFileUpload(occId) {
+        pendingUploadOccId = occId;
+        const input = document.getElementById('file-input');
+        input.value = '';
+        input.click();
+      }
+
+      function openAddPhotoFlow() {
+        if (state.album.occasions.length === 0) {
+          showToast('Bitte zuerst einen Anlass anlegen.');
+          openOccasionModal(null);
+          return;
+        }
+        const select = document.getElementById('target-occ-select');
+        select.innerHTML = '';
+        state.album.occasions.forEach((occ, idx) => {
+          const opt = document.createElement('option');
+          opt.value = occ.id;
+          opt.textContent = `${pad2(idx + 1)} — ${occ.title}${occ.date ? ' (' + occ.date + ')' : ''}`;
+          select.appendChild(opt);
+        });
+        const currentOccId = getCurrentVisibleOccasionId();
+        if (currentOccId) select.value = currentOccId;
+        openModal('add-photo-modal');
+      }
+
+      function openLightbox(occId, photoId) {
+        const occ = state.album.occasions.find((o) => o.id === occId);
+        if (!occ) return;
+        const photo = occ.photos.find((p) => p.id === photoId);
+        if (!photo) return;
+        state.lightboxPhotoRef = { occId, photoId };
+        document.getElementById('lightbox-occ-label').textContent = occ.title + (occ.date ? ' · ' + occ.date : '');
+        document.getElementById('lightbox-img').src = photo.dataUrl;
+        document.getElementById('lightbox-caption').value = photo.caption || '';
+        openModal('lightbox-modal');
+      }
+
+      /* ---------------- Self-Contained HTML Export ---------------- */
+      function buildExportHtml() {
+        const clone = document.documentElement.cloneNode(true);
+        ['#book-stage', '#toast-container', '#target-occ-select'].forEach((sel) => {
+          const el = clone.querySelector(sel);
+          if (el) el.innerHTML = '';
+        });
+
+        clone.querySelectorAll('.modal-backdrop').forEach((m) => {
+          m.classList.remove('open');
+          m.setAttribute('aria-hidden', 'true');
+        });
+
+        const draftBanner = clone.querySelector('#draft-banner');
+        if (draftBanner) draftBanner.classList.remove('visible');
+
+        const saveBtn = clone.querySelector('#save-btn');
+        if (saveBtn) saveBtn.classList.remove('is-dirty');
+
+        const body = clone.querySelector('body');
+        if (body) body.classList.remove('animations-paused');
+
+        const titleEl = clone.querySelector('title');
+        if (titleEl) titleEl.textContent = (state.album.title || 'Erinnerungen') + ' – Fotobuch';
+
+        const dataScript = clone.querySelector('#album-data');
+        if (dataScript) dataScript.textContent = '\n' + safeJsonForScript(state.album) + '\n';
+
+        return '<!DOCTYPE html>\n' + clone.outerHTML;
+      }
+
+      async function saveAsHtml() {
+        state.album.updatedAt = Date.now();
+        const htmlContent = buildExportHtml();
+
+        if ('showSaveFilePicker' in window) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: 'index.html',
+              types: [{ description: 'HTML-Fotobuch', accept: { 'text/html': ['.html', '.htm'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(htmlContent);
+            await writable.close();
+            state.isDirty = false;
+            await clearDraftFromDb(state.album.albumId);
+            updateToolbarMeta();
+            showToast('Fotobuch direkt in die HTML-Datei gespeichert.');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+        state.isDirty = false;
+        await clearDraftFromDb(state.album.albumId);
+        updateToolbarMeta();
+        showToast('Aktualisierte index.html heruntergeladen.');
+      }
+
+      /* ---------------- Events & Boot ---------------- */
+      function initEvents() {
+        document.getElementById('brand-home').addEventListener('click', () => goToSpread(0));
+        document.getElementById('btn-toc').addEventListener('click', () => goToSpread(1));
+        document.getElementById('btn-new-occasion').addEventListener('click', () => openOccasionModal(null));
+        document.getElementById('btn-add-photos').addEventListener('click', openAddPhotoFlow);
+        document.getElementById('btn-edit-cover').addEventListener('click', openCoverModal);
+        document.getElementById('save-btn').addEventListener('click', saveAsHtml);
+
+        document.getElementById('btn-toggle-anim').addEventListener('click', () => {
+          state.album.settings.animationsEnabled = state.album.settings.animationsEnabled === false;
+          markDirty();
+          updateToolbarMeta();
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => goToSpread(state.spreadIndex - 1));
+        document.getElementById('btn-next').addEventListener('click', () => goToSpread(state.spreadIndex + 1));
+
+        document.addEventListener('keydown', (e) => {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+          if (document.querySelector('.modal-backdrop.open')) {
+            if (e.key === 'Escape') {
+              document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+            }
+            return;
+          }
+          if (e.key === 'ArrowLeft') goToSpread(state.spreadIndex - 1);
+          if (e.key === 'ArrowRight') goToSpread(state.spreadIndex + 1);
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(backdrop.id); });
+        });
+
+        document.getElementById('occ-title').addEventListener('input', (e) => {
+          if (document.getElementById('occ-id').value) return;
+          const suggested = inferThemeFromTitle(e.target.value);
+          if (suggested) document.getElementById('occ-theme').value = suggested;
+        });
+
+        document.getElementById('occasion-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('occ-id').value;
+          const title = document.getElementById('occ-title').value.trim();
+          const date = document.getElementById('occ-date').value.trim();
+          const theme = document.getElementById('occ-theme').value;
+          const story = document.getElementById('occ-story').value.trim();
+          if (!title) return;
+
+          if (id) {
+            const occ = state.album.occasions.find((o) => o.id === id);
+            if (occ) {
+              occ.title = title;
+              occ.date = date;
+              occ.theme = theme;
+              occ.story = story;
+              occ.isSample = false;
+            }
+            markDirty();
+            closeModal('occasion-modal');
+            render();
+            showToast('Kapitel aktualisiert.');
+          } else {
+            const newOcc = { id: uid('occ'), title, date, theme, story, photos: [] };
+            state.album.occasions.push(newOcc);
+            markDirty();
+            closeModal('occasion-modal');
+            buildPages();
+            jumpToPageNumber(state.occPageMap.get(newOcc.id) || 2);
+            showToast(`Kapitel „${title}“ erstellt.`);
+          }
+        });
+
+        document.getElementById('btn-choose-files').addEventListener('click', () => {
+          const occId = document.getElementById('target-occ-select').value;
+          closeModal('add-photo-modal');
+          triggerDirectFileUpload(occId);
+        });
+
+        document.getElementById('file-input').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files.length && pendingUploadOccId) {
+            addFilesToOccasion(e.target.files, pendingUploadOccId);
+          }
+        });
+
+        document.getElementById('cover-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = document.getElementById('book-title-input').value.trim();
+          const sub = document.getElementById('book-subtitle-input').value.trim();
+          if (!t) return;
+          state.album.title = t;
+          state.album.subtitle = sub;
+          document.title = t + ' – Fotobuch';
+          markDirty();
+          closeModal('cover-modal');
+          render();
+          showToast('Einband aktualisiert.');
+        });
+
+        document.getElementById('lightbox-save-caption').addEventListener('click', () => {
+          if (!state.lightboxPhotoRef) return;
+          const { occId, photoId } = state.lightboxPhotoRef;
+          const occ = state.album.occasions.find((o) => o.id === occId);
+          const photo = occ ? occ.photos.find((p) => p.id === photoId) : null;
+          if (!photo) return;
+          photo.caption = document.getElementById('lightbox-caption').value.trim();
+          markDirty();
+          render();
+          showToast('Bildunterschrift gespeichert.');
+        });
+
+        document.getElementById('lightbox-rotate').addEventListener('click', async () => {
+          if (!state.lightboxPhotoRef) return;
+          const { occId, photoId } = state.lightboxPhotoRef;
+          const occ = state.album.occasions.find((o) => o.id === occId);
+          const photo = occ ? occ.photos.find((p) => p.id === photoId) : null;
+          if (!photo) return;
+          try {
+            photo.dataUrl = await rotateDataUrl90(photo.dataUrl);
+            document.getElementById('lightbox-img').src = photo.dataUrl;
+            markDirty();
+            render();
+            showToast('Aufnahme gedreht.');
+          } catch (_) {
+            showToast('Bild konnte nicht gedreht werden.');
+          }
+        });
+
+        document.getElementById('lightbox-delete').addEventListener('click', () => {
+          if (!state.lightboxPhotoRef) return;
+          const { occId, photoId } = state.lightboxPhotoRef;
+          closeModal('lightbox-modal');
+          deletePhoto(occId, photoId);
+        });
+
+        window.addEventListener('resize', () => {
+          const narrow = window.innerWidth <= 860;
+          if (narrow !== state.isNarrow) {
+            state.isNarrow = narrow;
+            state.spreadIndex = Math.min(state.spreadIndex, 1);
+            render();
+          }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+          if (state.isDirty) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
+        });
+      }
+
+      async function boot() {
+        state.album = loadEmbeddedAlbum();
+        document.title = (state.album.title || 'Erinnerungen') + ' – Fotobuch';
+        initEvents();
+        render();
+
+        const draft = await loadDraftFromDb(state.album.albumId);
+        if (draft && draft.updatedAt && draft.updatedAt > (state.album.updatedAt || 0)) {
+          const banner = document.getElementById('draft-banner');
+          banner.classList.add('visible');
+          document.getElementById('btn-restore-draft').onclick = () => {
+            state.album = draft;
+            state.isDirty = true;
+            banner.classList.remove('visible');
+            render();
+            showToast('Zwischenstand wiederhergestellt.');
+          };
+          document.getElementById('btn-discard-draft').onclick = async () => {
+            await clearDraftFromDb(state.album.albumId);
+            banner.classList.remove('visible');
+          };
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
